@@ -12523,7 +12523,9 @@ class RuntimeManager extends EventEmitter {
       this._quotaService = null;
     }
     this.generation += 1;
+    this.releaseActiveTunnelLease();
     await this.cleanupChildrenOnly();
+    this.releaseActiveTunnelLease();
     for (const pending of [this.activeHotSwapPromise, this.activeReloadPromise, this._downloadSettledPromise]) {
       if (pending) {
         await Promise.race([

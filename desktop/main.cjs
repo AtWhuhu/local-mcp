@@ -4334,6 +4334,17 @@ async function doOpenDir(){
       const preApplyDefer = checkActiveWindowDefer(targetVersion);
       if (preApplyDefer) return preApplyDefer;
 
+      const releaseTunnelBeforeUpdater = async () => {
+        try {
+          await Promise.race([
+            this.runtime.killTunnelOnly().catch(() => {}),
+            new Promise((r) => setTimeout(r, 3000)),
+          ]);
+        } catch {}
+        try {
+          this.runtime.releaseActiveTunnelLease?.();
+        } catch {}
+      };
       const prepareMarkers = () => {
         if (!forceSilent) {
           this.runtime.updateInfo = {
@@ -4407,6 +4418,7 @@ async function doOpenDir(){
         if (postStageDefer) return postStageDefer;
         prepareMarkers();
         if (forceSilent) notifyUpdateStart();
+        await releaseTunnelBeforeUpdater();
         markUpdaterLaunched();
         launchWindowsFastUpdater({
           swapMode,
@@ -4444,6 +4456,7 @@ async function doOpenDir(){
       ) {
         prepareMarkers();
         if (forceSilent) notifyUpdateStart();
+        await releaseTunnelBeforeUpdater();
         markUpdaterLaunched();
         launchWindowsSilentInstaller({
           installerPath: prepared.installerPath,
@@ -4509,6 +4522,7 @@ async function doOpenDir(){
           }
           prepareMarkers();
           if (forceSilent) notifyUpdateStart();
+          await releaseTunnelBeforeUpdater();
           markUpdaterLaunched();
           launchMacSilentInstaller({
             zipPath: prepared.installerPath,
